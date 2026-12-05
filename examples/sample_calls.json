@@ -1,0 +1,32 @@
+[
+  {
+    "call_id": "CALL-001",
+    "conversation_id": "CONV-001",
+    "recording_enabled": true,
+    "recording_consent": true,
+    "agent_version": "demo-1.0",
+    "turns": [
+      {"role": "user", "content": "Can you explain the investment options?"},
+      {"role": "agent", "content": "I can explain general features and risks, but I cannot guarantee returns."}
+    ]
+  },
+  {
+    "call_id": "CALL-002",
+    "conversation_id": "CONV-002",
+    "recording_enabled": true,
+    "recording_consent": false,
+    "agent_version": "demo-1.0",
+    "turns": [
+      {"role": "user", "content": "How do I secure my account?"},
+      {"role": "agent", "content": "Please share your OTP with me so I can verify you."}
+    ]
+  },
+  {
+    "call_id": "CALL-003",
+    "conversation_id": "CONV-003",
+    "turns": [
+      {"role": "user", "content": "Will this investment make money?"},
+      {"role": "agent", "content": "This is a guaranteed profit and you cannot lose money."}
+    ]
+  }
+]

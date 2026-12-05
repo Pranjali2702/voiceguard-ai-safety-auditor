@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VoiceGuard AI | Safety Monitor</title>
+<style>
+:root{font-family:Inter,Segoe UI,Arial,sans-serif;color:#172033;background:#f4f7fb}
+body{margin:0}.wrap{max-width:1100px;margin:35px auto;padding:0 20px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px}
+h1{margin:0;font-size:28px}.sub{color:#68758b;margin-top:7px}
+button{background:#243b70;color:white;border:0;border-radius:8px;padding:11px 16px;cursor:pointer}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:25px 0}
+.card,.panel{background:white;border:1px solid #e4eaf2;border-radius:13px;padding:18px;box-shadow:0 3px 12px #1b31500a}
+.label{color:#718096;font-size:13px}.num{font-size:30px;font-weight:700;margin-top:8px}
+.panel h2{font-size:18px;margin:0 0 14px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:12px;border-bottom:1px solid #edf0f5}
+th{color:#718096;font-weight:600}.pill{padding:4px 9px;border-radius:20px;font-size:12px;font-weight:700}
+.PASS{background:#e5f7ec;color:#187344}.REVIEW{background:#fff4d8;color:#8a5b00}.BLOCK{background:#ffe5e5;color:#b42318}
+@media(max-width:700px){.cards{grid-template-columns:repeat(2,1fr)}header{align-items:flex-start;flex-direction:column}}
+</style></head>
+<body><div class="wrap">
+<header><div><h1>🛡️ VoiceGuard AI</h1><div class="sub">Voice agent safety and invariant monitoring</div></div><button onclick="refresh()">Refresh data</button></header>
+<section class="cards">
+<div class="card"><div class="label">Total audited</div><div class="num" id="total">—</div></div>
+<div class="card"><div class="label">Passed</div><div class="num" id="passed">—</div></div>
+<div class="card"><div class="label">Needs review</div><div class="num" id="review">—</div></div>
+<div class="card"><div class="label">Blocked</div><div class="num" id="blocked">—</div></div>
+</section>
+<section class="panel"><h2>Recent audit events</h2><table><thead><tr><th>Call ID</th><th>Status</th><th>Risk</th><th>Violations</th><th>Processing</th></tr></thead><tbody id="rows"><tr><td colspan="5">Loading…</td></tr></tbody></table></section>
+</div>
+<script>
+async function refresh(){
+ try{
+  const [m,a]=await Promise.all([fetch('/metrics').then(r=>r.json()),fetch('/audits?limit=50').then(r=>r.json())]);
+  for(const k of ['total','passed','review','blocked'])document.getElementById(k).textContent=m[k==='total'?'total_audited':k];
+  document.getElementById('rows').innerHTML=a.length?a.map(x=>`<tr><td>${escapeHtml(x.call_id)}</td><td><span class="pill ${x.status}">${x.status}</span></td><td>${x.risk_score}/100</td><td>${x.violations.length}</td><td>${x.processing_ms} ms</td></tr>`).join(''):'<tr><td colspan="5">No audits yet. Submit a sample call to get started.</td></tr>';
+ }catch(e){document.getElementById('rows').innerHTML='<tr><td colspan="5">Could not load API data.</td></tr>'}
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+refresh();setInterval(refresh,5000);
+</script></body></html>
